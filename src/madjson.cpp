@@ -2,4 +2,7 @@
 
 #include <iostream>
 
-void hello() { std::cout << "Hello, World!" << std::endl; }
+namespace JSON
+{
+
+}

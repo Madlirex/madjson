@@ -1,6 +1,9 @@
 #ifndef MADJSON_LIBRARY_H
 #define MADJSON_LIBRARY_H
 
-void hello();
+namespace JSON
+{
+
+}
 
 #endif // MADJSON_LIBRARY_H
