@@ -46,6 +46,11 @@ bool is_whitespace(const char character)
     return false;
 }
 
+inline std::runtime_error tokenizer_error(const std::string& message, const int line, const int col)
+{
+    return std::runtime_error("[MADJSON/TOKENIZER] " + message + " at " + std::to_string(line) + ":" + std::to_string(col));
+}
+
 TOKEN::Token tokenize_word(const std::string_view text, int& i, int& x, const int y)
 {
     const int start_x = x;
@@ -63,7 +68,7 @@ TOKEN::Token tokenize_word(const std::string_view text, int& i, int& x, const in
 
     if (!literalTokenTypes.contains(word))
     {
-        throw std::runtime_error("Invalid literal '" + word + "' at " + std::to_string(y) + ":" + std::to_string(x));
+        throw tokenizer_error("Invalid literal '" + word + "'", y, start_x);
     }
 
     return {literalTokenTypes.at(word), word, y, start_x};
@@ -82,7 +87,7 @@ TOKEN::Token tokenize_num(const std::string_view text, int& i, int& x, const int
 
     if (i >= text.size() || !std::isdigit(static_cast<unsigned char>(text[i])))
     {
-        throw std::runtime_error("Invalid number at " + std::to_string(y) + ":" + std::to_string(x));
+        throw tokenizer_error("Invalid number", y, x);
     }
 
     if (text[i] == '0')
@@ -92,7 +97,7 @@ TOKEN::Token tokenize_num(const std::string_view text, int& i, int& x, const int
 
         if (i < text.size() && std::isdigit(static_cast<unsigned char>(text[i])))
         {
-            throw std::runtime_error("Leading zeros are not allowed at " + std::to_string(y) + ":" + std::to_string(x));
+            throw tokenizer_error("Leading zeros are not allowed", y, x);
         }
     }
     else
@@ -111,7 +116,7 @@ TOKEN::Token tokenize_num(const std::string_view text, int& i, int& x, const int
 
         if (i >= text.size() || !std::isdigit(static_cast<unsigned char>(text[i])))
         {
-            throw std::runtime_error("Expected digit after '.' at " + std::to_string(y) + ":" + std::to_string(x));
+            throw tokenizer_error("Expected digit after '.'", y, x);
         }
 
         while (i < text.size() && std::isdigit(static_cast<unsigned char>(text[i])))
@@ -134,7 +139,7 @@ TOKEN::Token tokenize_num(const std::string_view text, int& i, int& x, const int
 
         if (i >= text.size() || !std::isdigit(static_cast<unsigned char>(text[i])))
         {
-            throw std::runtime_error("Missing exponent digit at " + std::to_string(y) + ":" + std::to_string(x));
+            throw tokenizer_error("Missing exponent digit", y, x);
         }
 
         while (i < text.size() && std::isdigit(static_cast<unsigned char>(text[i])))
@@ -186,7 +191,7 @@ std::vector<Token> tokenize(const std::string_view text)
         {
             if (static_cast<unsigned char>(text[i]) < 0x20)
             {
-                throw std::runtime_error("Unescaped control character in string at " + std::to_string(y) + ":" + std::to_string(x));
+                throw tokenizer_error("Unescaped control character in string", y, x);
             }
             if (text[i] == '"' and !escape_seq)
             {
@@ -197,8 +202,7 @@ std::vector<Token> tokenize(const std::string_view text)
             {
                 if (!escapeChars.contains(text[i]))
                 {
-                    throw std::runtime_error("Invalid escape sequence \\" + std::string(1, text[i]) + " at " +
-                        std::to_string(y) + ":" + std::to_string(x));
+                    throw tokenizer_error("Invalid escape sequence \\" + std::string(1, text[i]), y, x );
                 }
                 literal.push_back(escapeChars[text[i]]);
                 escape_seq = false;
@@ -246,14 +250,14 @@ std::vector<Token> tokenize(const std::string_view text)
 
         else
         {
-            throw std::runtime_error("Unexpected character '" + std::string(1, text[i]) + "' at " + std::to_string(y) + ':' + std::to_string(x));
+            throw tokenizer_error("Unexpected charatcer '" + std::string(1, text[i]) + "'", y, x);
         }
         ++x;
     }
 
     if (is_string)
     {
-        throw std::runtime_error("Unterminated string at " + std::to_string(y) + ':' + std::to_string(x));
+        throw tokenizer_error("Unterminated string", y, x);
     }
 
     result.emplace_back(TokenType::EndOfFile, "", y, x);
