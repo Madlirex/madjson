@@ -174,6 +174,7 @@ std::vector<Token> tokenize(const std::string_view text)
     std::vector<Token> result;
 
     std::string literal;
+    int start_x {0};
     int x {0};
     int y {0};
     bool is_string {false};
@@ -190,7 +191,7 @@ std::vector<Token> tokenize(const std::string_view text)
             if (text[i] == '"' and !escape_seq)
             {
                 is_string = false;
-                result.emplace_back(TokenType::String, literal, y, x);
+                result.emplace_back(TokenType::String, literal, y, start_x);
             }
             else if (escape_seq)
             {
@@ -216,6 +217,7 @@ std::vector<Token> tokenize(const std::string_view text)
         {
             is_string = true;
             literal = "";
+            start_x = x;
         }
 
         else if (charTokenTypes.contains(text[i]))
