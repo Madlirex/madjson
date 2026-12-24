@@ -69,7 +69,81 @@ TOKEN::Token tokenize_word(std::string_view text, int& i, int& x, const int y)
 
 TOKEN::Token tokenize_num(std::string_view text, int& i, int& x, const int y)
 {
+    const int start_x = x;
+    std::string num;
 
+    if (text[i] == '-')
+    {
+        num.push_back(text[i++]);
+        ++x;
+    }
+
+    if (i >= text.size() || !std::isdigit(static_cast<unsigned char>(text[i])))
+    {
+        throw std::runtime_error("Invalid number at " + std::to_string(y) + ":" + std::to_string(x));
+    }
+
+    if (text[i] == '0')
+    {
+        num.push_back(text[i++]);
+        ++x;
+
+        if (i < text.size() && std::isdigit(static_cast<unsigned char>(text[i])))
+        {
+            throw std::runtime_error("Leading zeros are not allowed at " + std::to_string(y) + ":" + std::to_string(x));
+        }
+    }
+    else
+    {
+        while (i < text.size() && std::isdigit(static_cast<unsigned char>(text[i])))
+        {
+            num.push_back(text[i++]);
+            ++x;
+        }
+    }
+
+    if (i < text.size() && text[i] == '.')
+    {
+        num.push_back(text[i++]);
+        ++x;
+
+        if (i >= text.size() && !std::isdigit(static_cast<unsigned char>(text[i])))
+        {
+            throw std::runtime_error("Expected digit after '.' at " + std::to_string(y) + ":" + std::to_string(x));
+        }
+
+        while (i < text.size() && std::isdigit(static_cast<unsigned char>(text[i])))
+        {
+            num.push_back(text[i++]);
+            ++x;
+        }
+    }
+
+    if (i < text.size() && (text[i] == 'e' || text[i] == 'E'))
+    {
+        num.push_back(text[i++]);
+        ++x;
+
+        if (i < text.size() && (text[i] == '+' || text[i] == '-'))
+        {
+            num.push_back(text[i++]);
+            ++x;
+        }
+
+        if (i >= text.size() || !std::isdigit(static_cast<unsigned char>(text[i])))
+        {
+            throw std::runtime_error("Missing exponent digit at " + std::to_string(y) + ":" + std::to_string(x));
+        }
+
+        while (i < text.size() && std::isdigit(static_cast<unsigned char>(text[i])))
+        {
+            num.push_back(text[i++]);
+            ++x;
+        }
+    }
+
+    --i;
+    return TOKEN::Token(TOKEN::TokenType::Number, num, y, start_x);
 }
 
 }
@@ -148,7 +222,7 @@ std::vector<Token> tokenize(std::string_view text)
             result.push_back(tokenize_word(text, i, x, y));
         }
 
-        else if (std::isdigit(text[i]) || text[i] == '-')
+        else if (std::isdigit(static_cast<unsigned char>(text[i])) || text[i] == '-')
         {
             result.push_back(tokenize_num(text, i, x, y));
         }
