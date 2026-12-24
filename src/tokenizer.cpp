@@ -183,6 +183,10 @@ std::vector<Token> tokenize(const std::string_view text)
     {
         if (is_string)
         {
+            if (static_cast<unsigned char>(text[i]) < 0x20)
+            {
+                throw std::runtime_error("Unescaped control character in string at " + std::to_string(y) + ":" + std::to_string(x));
+            }
             if (text[i] == '"' and !escape_seq)
             {
                 is_string = false;
