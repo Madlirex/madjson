@@ -44,7 +44,7 @@ bool is_whitespace(const char character)
     return false;
 }
 
-TOKEN::Token tokenize_word(std::string_view text, int& i, int& x, const int y)
+TOKEN::Token tokenize_word(const std::string_view text, int& i, int& x, const int y)
 {
     const int start_x = x;
     std::string word;
@@ -67,7 +67,7 @@ TOKEN::Token tokenize_word(std::string_view text, int& i, int& x, const int y)
     return TOKEN::Token(literalTokenTypes.at(word), word, y, start_x);
 }
 
-TOKEN::Token tokenize_num(std::string_view text, int& i, int& x, const int y)
+TOKEN::Token tokenize_num(const std::string_view text, int& i, int& x, const int y)
 {
     const int start_x = x;
     std::string num;
@@ -163,7 +163,7 @@ std::string Token::to_string() const
     return result;
 }
 
-std::vector<Token> tokenize(std::string_view text)
+std::vector<Token> tokenize(const std::string_view text)
 {
     std::vector<Token> result;
 
