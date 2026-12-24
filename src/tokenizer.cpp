@@ -3,6 +3,7 @@
 #include <string>
 #include <map>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 namespace
@@ -64,7 +65,7 @@ TOKEN::Token tokenize_word(const std::string_view text, int& i, int& x, const in
         throw std::runtime_error("Invalid literal '" + word + "' at " + std::to_string(y) + ":" + std::to_string(x));
     }
 
-    return TOKEN::Token(literalTokenTypes.at(word), word, y, start_x);
+    return {literalTokenTypes.at(word), word, y, start_x};
 }
 
 TOKEN::Token tokenize_num(const std::string_view text, int& i, int& x, const int y)
@@ -107,7 +108,7 @@ TOKEN::Token tokenize_num(const std::string_view text, int& i, int& x, const int
         num.push_back(text[i++]);
         ++x;
 
-        if (i >= text.size() && !std::isdigit(static_cast<unsigned char>(text[i])))
+        if (i >= text.size() || !std::isdigit(static_cast<unsigned char>(text[i])))
         {
             throw std::runtime_error("Expected digit after '.' at " + std::to_string(y) + ":" + std::to_string(x));
         }
@@ -142,8 +143,9 @@ TOKEN::Token tokenize_num(const std::string_view text, int& i, int& x, const int
         }
     }
 
+    --x;
     --i;
-    return TOKEN::Token(TOKEN::TokenType::Number, num, y, start_x);
+    return {TOKEN::TokenType::Number, num, y, start_x};
 }
 
 }
@@ -163,6 +165,9 @@ std::string Token::to_string() const
     return result;
 }
 
+Token::Token(const TokenType tokenType, std::string  val, const int y, const int x)
+    : value(std::move(val)), line(y), col(x), type(tokenType) {}
+
 std::vector<Token> tokenize(const std::string_view text)
 {
     std::vector<Token> result;
@@ -180,7 +185,7 @@ std::vector<Token> tokenize(const std::string_view text)
             if (text[i] == '"' and !escape_seq)
             {
                 is_string = false;
-                result.push_back(Token(TokenType::String, literal, y, x));
+                result.emplace_back(TokenType::String, literal, y, x);
             }
             else if (escapeChars.contains(text[i]) && escape_seq)
             {
@@ -205,7 +210,7 @@ std::vector<Token> tokenize(const std::string_view text)
 
         else if (charTokenTypes.contains(text[i]))
         {
-            result.push_back(Token(charTokenTypes[text[i]], std::string(1, text[i]), y, x));
+            result.emplace_back(charTokenTypes[text[i]], std::string(1, text[i]), y, x);
         }
 
         else if (is_whitespace(text[i]))
@@ -239,7 +244,7 @@ std::vector<Token> tokenize(const std::string_view text)
         throw std::runtime_error("Unterminated string at " + std::to_string(y) + ':' + std::to_string(x));
     }
 
-    result.push_back(Token(TokenType::EndOfFile, "", y, x));
+    result.emplace_back(TokenType::EndOfFile, "", y, x);
 
     return result;
 }
