@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <utility>
 #include <vector>
+#include <cctype>
 
 namespace
 {
@@ -187,8 +188,13 @@ std::vector<Token> tokenize(const std::string_view text)
                 is_string = false;
                 result.emplace_back(TokenType::String, literal, y, x);
             }
-            else if (escapeChars.contains(text[i]) && escape_seq)
+            else if (escape_seq)
             {
+                if (!escapeChars.contains(text[i]))
+                {
+                    throw std::runtime_error("Invalid escape sequence \\" + std::string(1, text[i]) + " at " +
+                        std::to_string(y) + ":" + std::to_string(x));
+                }
                 literal.push_back(escapeChars[text[i]]);
                 escape_seq = false;
             }
