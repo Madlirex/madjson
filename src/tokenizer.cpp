@@ -9,7 +9,6 @@
 
 namespace
 {
-
 std::map<char, TOKEN::TokenType> charTokenTypes = {
     {'{', TOKEN::TokenType::LeftBrace},
     {'}', TOKEN::TokenType::RightBrace},
@@ -37,6 +36,7 @@ std::map<char, char> escapeChars = {
 };
 
 constexpr char whitespaces[] {' ', '\n', '\r', '\t'};
+
 bool is_whitespace(const char character)
 {
     for (const char c : whitespaces) // NOLINT(*-use-anyofallof)
@@ -48,7 +48,8 @@ bool is_whitespace(const char character)
 
 inline std::runtime_error tokenizer_error(const std::string& message, const int line, const int col)
 {
-    return std::runtime_error("[MADJSON/TOKENIZER] " + message + " at " + std::to_string(line) + ":" + std::to_string(col));
+    return std::runtime_error(
+        "[MADJSON/TOKENIZER] " + message + " at " + std::to_string(line) + ":" + std::to_string(col));
 }
 
 TOKEN::Token tokenize_word(const std::string_view text, int& i, int& x, const int y)
@@ -66,10 +67,7 @@ TOKEN::Token tokenize_word(const std::string_view text, int& i, int& x, const in
     --i;
     --x;
 
-    if (!literalTokenTypes.contains(word))
-    {
-        throw tokenizer_error("Invalid literal '" + word + "'", y, start_x);
-    }
+    if (!literalTokenTypes.contains(word)) { throw tokenizer_error("Invalid literal '" + word + "'", y, start_x); }
 
     return {literalTokenTypes.at(word), word, y, start_x};
 }
@@ -153,25 +151,20 @@ TOKEN::Token tokenize_num(const std::string_view text, int& i, int& x, const int
     --i;
     return {TOKEN::TokenType::Number, num, y, start_x};
 }
-
 }
 
 namespace TOKEN
 {
-
 std::string Token::to_string() const
 {
     std::string result;
-    if (!value.empty())
-    {
-        result = "\"" + value + "\"";
-    }
+    if (!value.empty()) { result = "\"" + value + "\""; }
 
     result += " at " + std::to_string(line) + ":" + std::to_string(col) + " ";
     return result;
 }
 
-Token::Token(const TokenType tokenType, std::string  val, const int y, const int x)
+Token::Token(const TokenType tokenType, std::string val, const int y, const int x)
     : value(std::move(val)), line(y), col(x), type(tokenType) {}
 
 std::vector<Token> tokenize(const std::string_view text)
@@ -185,7 +178,7 @@ std::vector<Token> tokenize(const std::string_view text)
     bool is_string {false};
     bool escape_seq {false};
 
-    for (int i{0}; i < text.size(); i++)
+    for (int i {0}; i < text.size(); i++)
     {
         if (is_string)
         {
@@ -202,19 +195,13 @@ std::vector<Token> tokenize(const std::string_view text)
             {
                 if (!escapeChars.contains(text[i]))
                 {
-                    throw tokenizer_error("Invalid escape sequence \\" + std::string(1, text[i]), y, x );
+                    throw tokenizer_error("Invalid escape sequence \\" + std::string(1, text[i]), y, x);
                 }
                 literal.push_back(escapeChars[text[i]]);
                 escape_seq = false;
             }
-            else if (text[i] == '\\')
-            {
-                escape_seq = true;
-            }
-            else
-            {
-                literal.push_back(text[i]);
-            }
+            else if (text[i] == '\\') { escape_seq = true; }
+            else { literal.push_back(text[i]); }
         }
 
         else if (text[i] == '"')
@@ -238,27 +225,18 @@ std::vector<Token> tokenize(const std::string_view text)
             }
         }
 
-        else if (std::isalpha(static_cast<unsigned char>(text[i])))
-        {
-            result.push_back(tokenize_word(text, i, x, y));
-        }
+        else if (std::isalpha(static_cast<unsigned char>(text[i]))) { result.push_back(tokenize_word(text, i, x, y)); }
 
         else if (std::isdigit(static_cast<unsigned char>(text[i])) || text[i] == '-')
         {
             result.push_back(tokenize_num(text, i, x, y));
         }
 
-        else
-        {
-            throw tokenizer_error("Unexpected charatcer '" + std::string(1, text[i]) + "'", y, x);
-        }
+        else { throw tokenizer_error("Unexpected charatcer '" + std::string(1, text[i]) + "'", y, x); }
         ++x;
     }
 
-    if (is_string)
-    {
-        throw tokenizer_error("Unterminated string", y, x);
-    }
+    if (is_string) { throw tokenizer_error("Unterminated string", y, x); }
 
     result.emplace_back(TokenType::EndOfFile, "", y, x);
 

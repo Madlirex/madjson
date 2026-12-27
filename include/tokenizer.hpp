@@ -6,24 +6,23 @@
 
 namespace TOKEN
 {
-
 /**
  * @brief Represents all valid lexical token types in JSON (RFC 8259).
  */
 enum class TokenType : uint8_t
 {
-    LeftBrace,     ///< '{' - Starts a JSON object
-    RightBrace,    ///< '}' - Ends a JSON object
-    LeftBracket,   ///< '[' - Starts a JSON array
-    RightBracket,  ///< ']' - Ends a JSON array
-    Colon,         ///< ':' - Separates object key and value
-    Comma,         ///< ',' - Separates elements in objects and arrays
-    String,        ///< Double-quoted string literal (decoded, without surrounding quotes)
-    Number,        ///< Numeric literal (integer, decimal, or scientific notation)
-    True,          ///< Boolean literal @code true
-    False,         ///< Boolean literal @code false
-    Null,          ///< Null literal @code null
-    EndOfFile      ///< Sentinel token marking the end of the input stream
+    LeftBrace, ///< '{' - Starts a JSON object
+    RightBrace, ///< '}' - Ends a JSON object
+    LeftBracket, ///< '[' - Starts a JSON array
+    RightBracket, ///< ']' - Ends a JSON array
+    Colon, ///< ':' - Separates object key and value
+    Comma, ///< ',' - Separates elements in objects and arrays
+    String, ///< Double-quoted string literal (decoded, without surrounding quotes)
+    Number, ///< Numeric literal (integer, decimal, or scientific notation)
+    True, ///< Boolean literal <code>true</code>
+    False, ///< Boolean literal <code>false</code>
+    Null, ///< Null literal <code>null</code>
+    EndOfFile ///< Sentinel token marking the end of the input stream
 };
 
 /**
@@ -32,9 +31,9 @@ enum class TokenType : uint8_t
 struct Token
 {
     std::string value; ///< Raw or decoded text content of the token
-    int line {0};      ///< 0-based line number where the token starts
-    int col {0};       ///< 0-based column number where the token starts
-    TokenType type;    ///< Category of the token
+    int line {0}; ///< 0-based line number where the token starts
+    int col {0}; ///< 0-based column number where the token starts
+    TokenType type; ///< Category of the token
 
     /**
      * @brief Formats the token's value and source location into a human-readable string.
@@ -42,7 +41,7 @@ struct Token
      */
     [[nodiscard]] std::string to_string() const;
     Token() = default;
-    Token(TokenType tokenType, std::string  value, int y, int x);
+    Token(TokenType tokenType, std::string value, int y, int x);
 };
 
 /**
@@ -58,5 +57,4 @@ struct Token
  *                            keyword, invalid escape sequence, or unterminated string is encountered.
  */
 [[nodiscard]] std::vector<Token> tokenize(std::string_view text);
-
 } // namespace TOKEN

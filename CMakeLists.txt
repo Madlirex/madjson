@@ -5,7 +5,9 @@ set(CMAKE_CXX_STANDARD 20)
 
 add_library(madjson STATIC src/madjson.cpp
         src/tokenizer.cpp
-        include/tokenizer.hpp)
+        include/tokenizer.hpp
+        src/json_nodes.cpp
+        src/json_nodes.hpp)
 
 target_include_directories(madjson PUBLIC include)
 
