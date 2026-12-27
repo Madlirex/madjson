@@ -1,8 +1,7 @@
 #include "../include/madjson.h"
 
-#include <iostream>
 
-namespace JSON
+namespace json
 {
 
 }

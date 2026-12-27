@@ -4,7 +4,7 @@
 #include <string_view>
 #include <vector>
 
-namespace TOKEN
+namespace token
 {
 /**
  * @brief Represents all valid lexical token types in JSON (RFC 8259).
@@ -33,7 +33,7 @@ struct Token
     std::string value; ///< Raw or decoded text content of the token
     int line {0}; ///< 0-based line number where the token starts
     int col {0}; ///< 0-based column number where the token starts
-    TokenType type; ///< Category of the token
+    TokenType type {}; ///< Category of the token
 
     /**
      * @brief Formats the token's value and source location into a human-readable string.
@@ -41,7 +41,7 @@ struct Token
      */
     [[nodiscard]] std::string to_string() const;
     Token() = default;
-    Token(TokenType tokenType, std::string value, int y, int x);
+    Token(TokenType token_type, std::string value, int y, int x);
 };
 
 /**
@@ -53,7 +53,7 @@ struct Token
  *
  * @param text Raw JSON source text to tokenize.
  * @return Ordered list of tokens ending with <code>TokenType::EndOfFile</code>.
- * @throws <code>std::runtime_error</code> If an unexpected character, invalid number, unknown
+ * @throws std::runtime_error If an unexpected character, invalid number, unknown
  *                            keyword, invalid escape sequence, or unterminated string is encountered.
  */
 [[nodiscard]] std::vector<Token> tokenize(std::string_view text);

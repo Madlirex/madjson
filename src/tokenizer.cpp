@@ -9,22 +9,22 @@
 
 namespace
 {
-std::map<char, TOKEN::TokenType> charTokenTypes = {
-    {'{', TOKEN::TokenType::LeftBrace},
-    {'}', TOKEN::TokenType::RightBrace},
-    {'[', TOKEN::TokenType::LeftBracket},
-    {']', TOKEN::TokenType::RightBracket},
-    {',', TOKEN::TokenType::Comma},
-    {':', TOKEN::TokenType::Colon}
+const std::map<char, token::TokenType> CHAR_TOKEN_TYPES = {
+    {'{', token::TokenType::LeftBrace},
+    {'}', token::TokenType::RightBrace},
+    {'[', token::TokenType::LeftBracket},
+    {']', token::TokenType::RightBracket},
+    {',', token::TokenType::Comma},
+    {':', token::TokenType::Colon}
 };
 
-std::map<std::string, TOKEN::TokenType> literalTokenTypes = {
-    {"true", TOKEN::TokenType::True},
-    {"false", TOKEN::TokenType::False},
-    {"null", TOKEN::TokenType::Null}
+const std::map<std::string, token::TokenType> LITERAL_TOKEN_TYPES = {
+    {"true", token::TokenType::True},
+    {"false", token::TokenType::False},
+    {"null", token::TokenType::Null}
 };
 
-std::map<char, char> escapeChars = {
+const std::map<char, char> ESCAPE_CHARS = {
     {'r', '\r'},
     {'n', '\n'},
     {'\\', '\\'},
@@ -35,24 +35,24 @@ std::map<char, char> escapeChars = {
     {'f', '\f'}
 };
 
-constexpr char whitespaces[] {' ', '\n', '\r', '\t'};
+constexpr char WHITESPACES[] {' ', '\n', '\r', '\t'};
 
 bool is_whitespace(const char character)
 {
-    for (const char c : whitespaces) // NOLINT(*-use-anyofallof)
+    for (const char c : WHITESPACES) // NOLINT(*-use-anyofallof)
     {
         if (c == character) return true;
     }
     return false;
 }
 
-inline std::runtime_error tokenizer_error(const std::string& message, const int line, const int col)
+std::runtime_error tokenizer_error(const std::string& message, const int line, const int col)
 {
     return std::runtime_error(
-        "[MADJSON/TOKENIZER] " + message + " at " + std::to_string(line) + ":" + std::to_string(col));
+        "[MADJSON/tokenIZER] " + message + " at " + std::to_string(line) + ":" + std::to_string(col));
 }
 
-TOKEN::Token tokenize_word(const std::string_view text, int& i, int& x, const int y)
+token::Token tokenize_word(const std::string_view text, int& i, int& x, const int y)
 {
     const int start_x = x;
     std::string word;
@@ -67,12 +67,12 @@ TOKEN::Token tokenize_word(const std::string_view text, int& i, int& x, const in
     --i;
     --x;
 
-    if (!literalTokenTypes.contains(word)) { throw tokenizer_error("Invalid literal '" + word + "'", y, start_x); }
+    if (!LITERAL_TOKEN_TYPES.contains(word)) { throw tokenizer_error("Invalid literal '" + word + "'", y, start_x); }
 
-    return {literalTokenTypes.at(word), word, y, start_x};
+    return {LITERAL_TOKEN_TYPES.at(word), word, y, start_x};
 }
 
-TOKEN::Token tokenize_num(const std::string_view text, int& i, int& x, const int y)
+token::Token tokenize_num(const std::string_view text, int& i, int& x, const int y)
 {
     const int start_x = x;
     std::string num;
@@ -149,11 +149,11 @@ TOKEN::Token tokenize_num(const std::string_view text, int& i, int& x, const int
 
     --x;
     --i;
-    return {TOKEN::TokenType::Number, num, y, start_x};
+    return {token::TokenType::Number, num, y, start_x};
 }
 }
 
-namespace TOKEN
+namespace token
 {
 std::string Token::to_string() const
 {
@@ -164,8 +164,8 @@ std::string Token::to_string() const
     return result;
 }
 
-Token::Token(const TokenType tokenType, std::string val, const int y, const int x)
-    : value(std::move(val)), line(y), col(x), type(tokenType) {}
+Token::Token(const TokenType token_type, std::string val, const int y, const int x)
+    : value(std::move(val)), line(y), col(x), type(token_type) {}
 
 std::vector<Token> tokenize(const std::string_view text)
 {
@@ -193,11 +193,11 @@ std::vector<Token> tokenize(const std::string_view text)
             }
             else if (escape_seq)
             {
-                if (!escapeChars.contains(text[i]))
+                if (!ESCAPE_CHARS.contains(text[i]))
                 {
                     throw tokenizer_error("Invalid escape sequence \\" + std::string(1, text[i]), y, x);
                 }
-                literal.push_back(escapeChars[text[i]]);
+                literal.push_back(ESCAPE_CHARS.at(text[i]));
                 escape_seq = false;
             }
             else if (text[i] == '\\') { escape_seq = true; }
@@ -211,9 +211,9 @@ std::vector<Token> tokenize(const std::string_view text)
             start_x = x;
         }
 
-        else if (charTokenTypes.contains(text[i]))
+        else if (CHAR_TOKEN_TYPES.contains(text[i]))
         {
-            result.emplace_back(charTokenTypes[text[i]], std::string(1, text[i]), y, x);
+            result.emplace_back(CHAR_TOKEN_TYPES.at(text[i]), std::string(1, text[i]), y, x);
         }
 
         else if (is_whitespace(text[i]))
@@ -232,7 +232,7 @@ std::vector<Token> tokenize(const std::string_view text)
             result.push_back(tokenize_num(text, i, x, y));
         }
 
-        else { throw tokenizer_error("Unexpected charatcer '" + std::string(1, text[i]) + "'", y, x); }
+        else { throw tokenizer_error("Unexpected character '" + std::string(1, text[i]) + "'", y, x); }
         ++x;
     }
 

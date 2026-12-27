@@ -49,7 +49,7 @@ bool JsonObject::contains(const std::string& key) const
 const JsonNode* JsonObject::find(const std::string& key) const
 {
     const auto it = fields.find(key);
-    return (it != fields.end()) ? it->second.get() : nullptr;
+    return it != fields.end() ? it->second.get() : nullptr;
 }
 
 std::string JsonObject::to_string() const

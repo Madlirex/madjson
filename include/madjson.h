@@ -3,7 +3,7 @@
 
 #include "tokenizer.hpp"
 
-namespace JSON
+namespace json
 {
 
 }
