@@ -117,7 +117,7 @@ std::unique_ptr<json::JsonArray> parse_array(const std::vector<token::Token>& to
 
 std::unique_ptr<json::JsonNode> parse_value(const std::vector<token::Token>& tokens, std::size_t& pos)
 {
-    if (pos >= tokens.size())
+    if (pos >= tokens.size() || tokens[pos].type == token::TokenType::EndOfFile)
         throw end_of_input_error();
 
     if (tokens[pos].type == token::TokenType::LeftBracket)
@@ -141,8 +141,8 @@ std::unique_ptr<json::JsonNode> parse(const std::vector<token::Token>& tokens)
 
     auto root = parse_value(tokens, pos);
 
-    if (pos != tokens.size())
-        throw std::runtime_error("[MADJSON/PARSER] Unexpected trailing tokens");
+    if (pos >= tokens.size() || tokens[pos].type != token::TokenType::EndOfFile)
+        throw unexpected_token_error(tokens[pos]);
 
     return root;
 }
