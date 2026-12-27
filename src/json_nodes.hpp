@@ -14,6 +14,8 @@ namespace json
 struct JsonNode
 {
     virtual ~JsonNode() = default;
+
+    [[nodiscard]] virtual std::string to_string() const;
 };
 
 template <typename T>
@@ -27,7 +29,7 @@ struct JsonValue : JsonNode
 
     [[nodiscard]] T get() const { return value; }
 
-    [[nodiscard]] std::string to_string() const
+    [[nodiscard]] std::string to_string() const override
     {
         if constexpr (std::is_same_v<T, std::nullptr_t>)
         {
@@ -55,7 +57,7 @@ struct JsonArray : JsonNode
     [[nodiscard]] const JsonNode& operator[](std::size_t index) const;
 
     [[nodiscard]] std::size_t size() const;
-    [[nodiscard]] std::string to_string() const;
+    [[nodiscard]] std::string to_string() const override;
 };
 
 struct JsonObject : JsonNode
@@ -68,7 +70,7 @@ struct JsonObject : JsonNode
     [[nodiscard]] const JsonNode* find(const std::string& key) const;
 
     [[nodiscard]] std::size_t size() const;
-    [[nodiscard]] std::string to_string() const;
+    [[nodiscard]] std::string to_string() const override;
 };
 
 }
