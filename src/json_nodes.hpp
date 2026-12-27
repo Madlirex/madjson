@@ -62,11 +62,11 @@ struct JsonArray : JsonNode
 
 struct JsonObject : JsonNode
 {
-    std::map<std::string, std::unique_ptr<JsonNode>> fields; //find and operator[] TODO
+    std::map<std::string, std::unique_ptr<JsonNode>> fields;
 
     [[nodiscard]] const JsonNode& operator[](const std::string& key) const;
 
-    [[nodiscard]] bool contains(const std::string& node) const;
+    [[nodiscard]] bool contains(const std::string& key) const;
     [[nodiscard]] const JsonNode* find(const std::string& key) const;
 
     [[nodiscard]] std::size_t size() const;

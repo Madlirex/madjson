@@ -30,4 +30,47 @@ std::string JsonArray::to_string() const
     res += ']';
     return res;
 }
+
+const JsonNode& JsonObject::operator[](const std::string& key) const
+{
+    return *fields.at(key);
+}
+
+std::size_t JsonObject::size() const
+{
+    return fields.size();
+}
+
+bool JsonObject::contains(const std::string& key) const
+{
+    return fields.contains(key);
+}
+
+const JsonNode* JsonObject::find(const std::string& key) const
+{
+    const auto it = fields.find(key);
+    return (it != fields.end()) ? it->second.get() : nullptr;
+}
+
+std::string JsonObject::to_string() const
+{
+    std::string res = "{";
+    bool first = true;
+
+    for (const auto& [key, val] : fields)
+    {
+        if (!first)
+        {
+            res += ',';
+        }
+
+        first = false;
+
+        res += "\"" + key + "\": ";
+        res += val ? val->to_string() : "null";
+    }
+
+    res += '}';
+    return res;
+}
 }
