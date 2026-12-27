@@ -3,7 +3,7 @@
 
 #include <memory>
 #include <string_view>
-#include "../src/json_nodes.hpp"
+#include "json_nodes.hpp"
 
 namespace json
 {

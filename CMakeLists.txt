@@ -7,7 +7,7 @@ add_library(madjson STATIC src/madjson.cpp
         src/tokenizer.cpp
         src/tokenizer.hpp
         src/json_nodes.cpp
-        src/json_nodes.hpp
+        include/json_nodes.hpp
         src/parser.cpp
         src/parser.hpp)
 
@@ -22,4 +22,5 @@ get_filename_component(MINGW_ROOT_DIR "${MINGW_BIN_DIR}" DIRECTORY)
 add_custom_command(TARGET madjson POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:madjson>" "${MINGW_ROOT_DIR}/lib/"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/include/madjson.h" "${MINGW_ROOT_DIR}/include/"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/include/json_nodes.hpp" "${MINGW_ROOT_DIR}/include/"
         COMMENT "Installing madjson to ${MINGW_ROOT_DIR}")

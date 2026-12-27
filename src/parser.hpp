@@ -1,7 +1,7 @@
 #pragma once
 
 #include <memory>
-#include "json_nodes.hpp"
+#include "../include/json_nodes.hpp"
 #include "tokenizer.hpp"
 
 namespace parser
