@@ -49,7 +49,7 @@ bool is_whitespace(const char character)
 std::runtime_error tokenizer_error(const std::string& message, const int line, const int col)
 {
     return std::runtime_error(
-        "[MADJSON/tokenIZER] " + message + " at " + std::to_string(line) + ":" + std::to_string(col));
+        "[MADJSON/TOKENIZER] " + message + " at " + std::to_string(line) + ":" + std::to_string(col));
 }
 
 token::Token tokenize_word(const std::string_view text, int& i, int& x, const int y)

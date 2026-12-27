@@ -7,7 +7,9 @@ add_library(madjson STATIC src/madjson.cpp
         src/tokenizer.cpp
         include/tokenizer.hpp
         src/json_nodes.cpp
-        src/json_nodes.hpp)
+        src/json_nodes.hpp
+        src/parser.cpp
+        src/parser.hpp)
 
 target_include_directories(madjson PUBLIC include)
 
