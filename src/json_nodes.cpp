@@ -2,6 +2,18 @@
 
 namespace json
 {
+const JsonArray& JsonNode::as_array() const
+{
+    if (type != NodeType::Array) throw std::bad_cast();
+    return static_cast<const JsonArray&>(*this); // NOLINT(*-pro-type-static-cast-downcast)
+}
+
+const JsonObject& JsonNode::as_object() const
+{
+    if (type != NodeType::Object) throw std::bad_cast();
+    return static_cast<const JsonObject&>(*this); // NOLINT(*-pro-type-static-cast-downcast)
+}
+
 const JsonNode& JsonArray::operator[](const std::size_t index) const
 {
     return *items.at(index);

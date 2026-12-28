@@ -14,6 +14,8 @@ namespace json {
 
 template <typename T>
 struct JsonValue;
+struct JsonArray;
+struct JsonObject;
 
 /**
  * @brief Identifies the underlying runtime type of a JSON node.
@@ -71,6 +73,24 @@ struct JsonNode {
         }
         return static_cast<const JsonValue<T>&>(*this).get();
     }
+
+    /**
+     * @brief Casts this node to a @ref JsonArray.
+     *
+     * @return A constant reference to the underlying @ref JsonArray.
+     * @throws std::bad_cast If the node's runtime @ref type is not @ref NodeType::Array.
+     */
+    [[nodiscard]] const JsonArray& as_array() const;
+
+    /**
+     * @brief Casts this node to a @ref JsonObject.
+     *
+     * @return A constant reference to the underlying @ref JsonObject.
+     * @throws std::bad_cast If the node's runtime @ref type is not @ref NodeType::Object.
+     */
+    [[nodiscard]] const JsonObject& as_object() const;
+
+
 };
 
 /**
