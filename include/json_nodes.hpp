@@ -50,13 +50,6 @@ struct JsonNode {
     [[nodiscard]] virtual std::string to_string() const = 0;
 
     /**
-     * @brief Serializes the node and its children into a pretty-printed JSON string.
-     * @param indent Number of spaces used per indentation level.
-     * @return A formatted, multi-line JSON string representation of this node.
-     */
-    [[nodiscard]] virtual std::string to_string(int indent) const = 0;
-
-    /**
      * @brief Safely extracts the underlying primitive value from a scalar node.
      *
      * Supported template types are @c std::nullptr_t, @c bool, @c double, and @c std::string.
@@ -97,7 +90,23 @@ struct JsonNode {
      */
     [[nodiscard]] const JsonObject& as_object() const;
 
+    /**
+     * @brief Serializes the node and its children into a pretty-printed JSON string.
+     * @param indent Number of spaces used per indentation level.
+     * @return A formatted, multi-line JSON string representation of this node.
+     */
+    [[nodiscard]] std::string to_string(int indent) const {
+        return to_string_indented(indent, 0);
+    }
 
+protected:
+    /**
+     * @brief Recursive helper for pretty-printing at a given nesting depth.
+     * @param indent Number of spaces per indentation level.
+     * @param depth Current nesting depth (0 for the root node).
+     * @return Formatted JSON string at the specified depth.
+     */
+    [[nodiscard]] virtual std::string to_string_indented(int indent, int depth) const = 0;
 };
 
 /**
@@ -143,16 +152,11 @@ struct JsonValue : JsonNode {
         }
     }
 
-    /**
-     * @brief Serializes the scalar value into its JSON string representation.
-     * @param indent Unused for scalar values; accepted to satisfy the @ref JsonNode interface.
-     * @return Formatted JSON literal (identical to @ref to_string()).
-     */
-    [[nodiscard]] std::string to_string(int indent) const override
+protected:
+    [[nodiscard]] std::string to_string_indented(int indent, int depth) const override
     {
         return to_string();
     }
-
 
 private:
     /**
@@ -199,12 +203,9 @@ struct JsonArray : JsonNode {
      */
     [[nodiscard]] std::string to_string() const override;
 
-    /**
-     * @brief Serializes the array and its elements into a pretty-printed JSON array string.
-     * @param indent Number of spaces used per indentation level.
-     * @return Formatted, multi-line JSON array string.
-     */
-    [[nodiscard]] std::string to_string(int indent) const override;
+protected:
+
+    [[nodiscard]] std::string to_string_indented(int indent, int depth) const override;
 };
 
 /**
@@ -251,12 +252,8 @@ struct JsonObject : JsonNode {
      */
     [[nodiscard]] std::string to_string() const override;
 
-    /**
-     * @brief Serializes the object and its key-value pairs into a pretty-printed JSON object string.
-     * @param indent Number of spaces used per indentation level.
-     * @return Formatted, multi-line JSON object string.
-     */
-    [[nodiscard]] std::string to_string(int indent) const override;
+protected:
+    [[nodiscard]] std::string to_string_indented(int indent, int depth) const override;
 };
 
 } // namespace json

@@ -43,6 +43,28 @@ std::string JsonArray::to_string() const
     return res;
 }
 
+std::string JsonArray::to_string(int indent, int depth = 0) const
+{
+    std::string res = "[";
+    res += '\n';
+    for (size_t i {0}; i < items.size(); ++i)
+    {
+        if (items[i])
+        {
+            res += std::string(indent, ' ');
+            res += items[i]->to_string(indent);
+        }
+
+        if (i + 1 < items.size())
+        {
+            res += ',';
+        }
+        res += '\n';
+    }
+    res += ']';
+    return res;
+}
+
 const JsonNode& JsonObject::operator[](const std::string& key) const
 {
     return *fields.at(key);
