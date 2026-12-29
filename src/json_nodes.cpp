@@ -14,30 +14,18 @@ const JsonObject& JsonNode::as_object() const
     return static_cast<const JsonObject&>(*this); // NOLINT(*-pro-type-static-cast-downcast)
 }
 
-const JsonNode& JsonArray::operator[](const std::size_t index) const
-{
-    return *items.at(index);
-}
+const JsonNode& JsonArray::operator[](const std::size_t index) const { return *items.at(index); }
 
-std::size_t JsonArray::size() const
-{
-    return items.size();
-}
+std::size_t JsonArray::size() const { return items.size(); }
 
 std::string JsonArray::to_string() const
 {
     std::string res = "[";
     for (size_t i {0}; i < items.size(); ++i)
     {
-        if (items[i])
-        {
-            res += items[i]->to_string();
-        }
+        if (items[i]) { res += items[i]->to_string(); }
 
-        if (i + 1 < items.size())
-        {
-            res += ',';
-        }
+        if (i + 1 < items.size()) { res += ','; }
     }
     res += ']';
     return res;
@@ -45,10 +33,7 @@ std::string JsonArray::to_string() const
 
 std::string JsonArray::to_string_indented(const int indent, const int depth) const
 {
-    if (items.empty())
-    {
-        return "[]";
-    }
+    if (items.empty()) { return "[]"; }
 
     const auto outer_pad {std::string(indent * depth, ' ')};
     const auto inner_pad {std::string(indent * (depth + 1), ' ')};
@@ -59,30 +44,18 @@ std::string JsonArray::to_string_indented(const int indent, const int depth) con
         res += inner_pad;
         res += items[i] ? items[i]->to_string_indented(indent, depth + 1) : "null";
 
-        if (i + 1 < items.size())
-        {
-            res += ',';
-        }
+        if (i + 1 < items.size()) { res += ','; }
         res += '\n';
     }
     res += outer_pad + ']';
     return res;
 }
 
-const JsonNode& JsonObject::operator[](const std::string& key) const
-{
-    return *fields.at(key);
-}
+const JsonNode& JsonObject::operator[](const std::string& key) const { return *fields.at(key); }
 
-std::size_t JsonObject::size() const
-{
-    return fields.size();
-}
+std::size_t JsonObject::size() const { return fields.size(); }
 
-bool JsonObject::contains(const std::string& key) const
-{
-    return fields.contains(key);
-}
+bool JsonObject::contains(const std::string& key) const { return fields.contains(key); }
 
 const JsonNode* JsonObject::find(const std::string& key) const
 {
@@ -97,10 +70,7 @@ std::string JsonObject::to_string() const
 
     for (const auto& [key, val] : fields)
     {
-        if (!first)
-        {
-            res += ',';
-        }
+        if (!first) { res += ','; }
 
         first = false;
 
@@ -114,10 +84,7 @@ std::string JsonObject::to_string() const
 
 std::string JsonObject::to_string_indented(int indent, int depth) const
 {
-    if (fields.empty())
-    {
-        return "{}";
-    }
+    if (fields.empty()) { return "{}"; }
 
     const auto outer_pad {std::string(indent * depth, ' ')};
     const auto inner_pad {std::string(indent * (depth + 1), ' ')};
@@ -127,10 +94,7 @@ std::string JsonObject::to_string_indented(int indent, int depth) const
 
     for (const auto& [key, val] : fields)
     {
-        if (!first)
-        {
-            res += ",\n";
-        }
+        if (!first) { res += ",\n"; }
         first = false;
 
         res += inner_pad;

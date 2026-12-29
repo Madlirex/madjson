@@ -10,29 +10,31 @@
 #include <utility>
 #include <vector>
 
-namespace json {
-
+namespace json
+{
 template <typename T>
 struct JsonValue;
 struct JsonArray;
 struct JsonObject;
 
 /**
- * @brief Identifies the underlying runtime type of a JSON node.
+ * @brief Identifies the underlying runtime type of JSON node.
  */
-enum class NodeType {
-    Null,   ///< JSON null literal
-    Bool,   ///< JSON boolean (true or false)
+enum class NodeType
+{
+    Null, ///< JSON null literal
+    Bool, ///< JSON boolean (true or false)
     Number, ///< JSON numeric value (stored as double)
     String, ///< JSON UTF-8 string
-    Array,  ///< Ordered list of JSON nodes
-    Object  ///< Key-value map of string keys to JSON nodes
+    Array, ///< Ordered list of JSON nodes
+    Object ///< Key-value map of string keys to JSON nodes
 };
 
 /**
  * @brief Abstract base class representing any node in a JSON document tree.
  */
-struct JsonNode {
+struct JsonNode
+{
     friend struct JsonArray;
     friend struct JsonObject;
 
@@ -62,18 +64,13 @@ struct JsonNode {
      * @throws std::bad_cast If the node's runtime @ref type does not match @p T.
      */
     template <typename T>
-    [[nodiscard]] T as_value() const {
-        if constexpr (std::is_same_v<T, std::nullptr_t>) {
-            if (type != NodeType::Null) throw std::bad_cast();
-        } else if constexpr (std::is_same_v<T, bool>) {
-            if (type != NodeType::Bool) throw std::bad_cast();
-        } else if constexpr (std::is_same_v<T, double>) {
-            if (type != NodeType::Number) throw std::bad_cast();
-        } else if constexpr (std::is_same_v<T, std::string>) {
-            if (type != NodeType::String) throw std::bad_cast();
-        } else {
-            static_assert(sizeof(T) == 0, "Unsupported JSON value type");
-        }
+    [[nodiscard]] T as_value() const
+    {
+        if constexpr (std::is_same_v<T, std::nullptr_t>) { if (type != NodeType::Null) throw std::bad_cast(); }
+        else if constexpr (std::is_same_v<T, bool>) { if (type != NodeType::Bool) throw std::bad_cast(); }
+        else if constexpr (std::is_same_v<T, double>) { if (type != NodeType::Number) throw std::bad_cast(); }
+        else if constexpr (std::is_same_v<T, std::string>) { if (type != NodeType::String) throw std::bad_cast(); }
+        else { static_assert(sizeof(T) == 0, "Unsupported JSON value type"); }
         return static_cast<const JsonValue<T>&>(*this).get();
     }
 
@@ -98,9 +95,7 @@ struct JsonNode {
      * @param indent Number of spaces used per indentation level.
      * @return A formatted, multi-line JSON string representation of this node.
      */
-    [[nodiscard]] std::string to_string(const int indent) const {
-        return to_string_indented(indent, 0);
-    }
+    [[nodiscard]] std::string to_string(const int indent) const { return to_string_indented(indent, 0); }
 
 protected:
     /**
@@ -118,7 +113,8 @@ protected:
  * @tparam T The scalar type (@c std::nullptr_t, @c bool, @c double, or @c std::string).
  */
 template <typename T>
-struct JsonValue : JsonNode {
+struct JsonValue : JsonNode
+{
     T value; ///< The stored primitive value.
 
     /**
@@ -143,23 +139,16 @@ struct JsonValue : JsonNode {
      * @brief Serializes the scalar value into its JSON string representation.
      * @return Formatted JSON literal (e.g., @c "null", @c "true", @c "\"text\"", or numeric string).
      */
-    [[nodiscard]] std::string to_string() const override {
-        if constexpr (std::is_same_v<T, std::nullptr_t>) {
-            return "null";
-        } else if constexpr (std::is_same_v<T, bool>) {
-            return value ? "true" : "false";
-        } else if constexpr (std::is_same_v<T, std::string>) {
-            return "\"" + value + "\"";
-        } else {
-            return std::to_string(value);
-        }
+    [[nodiscard]] std::string to_string() const override
+    {
+        if constexpr (std::is_same_v<T, std::nullptr_t>) { return "null"; }
+        else if constexpr (std::is_same_v<T, bool>) { return value ? "true" : "false"; }
+        else if constexpr (std::is_same_v<T, std::string>) { return "\"" + value + "\""; }
+        else { return std::to_string(value); }
     }
 
 protected:
-    [[nodiscard]] std::string to_string_indented(int indent, int depth) const override
-    {
-        return to_string();
-    }
+    [[nodiscard]] std::string to_string_indented(int indent, int depth) const override { return to_string(); }
 
 private:
     /**
@@ -167,7 +156,8 @@ private:
      * @return The matching @ref NodeType.
      * @throws std::runtime_error If @p T is not a supported JSON scalar type.
      */
-    static constexpr NodeType deduce_type() {
+    static constexpr NodeType deduce_type()
+    {
         if constexpr (std::is_same_v<T, std::nullptr_t>) return NodeType::Null;
         else if constexpr (std::is_same_v<T, bool>) return NodeType::Bool;
         else if constexpr (std::is_same_v<T, double>) return NodeType::Number;
@@ -179,7 +169,8 @@ private:
 /**
  * @brief JSON node representing an ordered array of heterogeneous JSON elements.
  */
-struct JsonArray : JsonNode {
+struct JsonArray : JsonNode
+{
     std::vector<std::unique_ptr<JsonNode>> items; ///< Owned elements of the array.
 
     /**
@@ -207,14 +198,14 @@ struct JsonArray : JsonNode {
     [[nodiscard]] std::string to_string() const override;
 
 protected:
-
     [[nodiscard]] std::string to_string_indented(int indent, int depth) const override;
 };
 
 /**
  * @brief JSON node representing an associative map of string keys to JSON nodes.
  */
-struct JsonObject : JsonNode {
+struct JsonObject : JsonNode
+{
     std::map<std::string, std::unique_ptr<JsonNode>> fields; ///< Owned key-value entries.
 
     /**
@@ -258,5 +249,4 @@ struct JsonObject : JsonNode {
 protected:
     [[nodiscard]] std::string to_string_indented(int indent, int depth) const override;
 };
-
 } // namespace json
