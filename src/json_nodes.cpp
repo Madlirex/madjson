@@ -43,17 +43,21 @@ std::string JsonArray::to_string() const
     return res;
 }
 
-std::string JsonArray::to_string(int indent, int depth = 0) const
+std::string JsonArray::to_string_indented(const int indent, const int depth) const
 {
-    std::string res = "[";
-    res += '\n';
+    if (items.empty())
+    {
+        return "[]";
+    }
+
+    const auto outer_pad {std::string(indent * depth, ' ')};
+    const auto inner_pad {std::string(indent * (depth + 1), ' ')};
+
+    std::string res = "[\n";
     for (size_t i {0}; i < items.size(); ++i)
     {
-        if (items[i])
-        {
-            res += std::string(indent, ' ');
-            res += items[i]->to_string(indent);
-        }
+        res += inner_pad;
+        res += items[i] ? items[i]->to_string_indented(indent, depth + 1) : "null";
 
         if (i + 1 < items.size())
         {
@@ -61,7 +65,7 @@ std::string JsonArray::to_string(int indent, int depth = 0) const
         }
         res += '\n';
     }
-    res += ']';
+    res += outer_pad + ']';
     return res;
 }
 
@@ -104,6 +108,40 @@ std::string JsonObject::to_string() const
         res += val ? val->to_string() : "null";
     }
 
+    res += '}';
+    return res;
+}
+
+std::string JsonObject::to_string_indented(int indent, int depth) const
+{
+    if (fields.empty())
+    {
+        return "{}";
+    }
+
+    const auto outer_pad {std::string(indent * depth, ' ')};
+    const auto inner_pad {std::string(indent * (depth + 1), ' ')};
+
+    std::string res = "{\n";
+    bool first = true;
+
+    for (const auto& [key, val] : fields)
+    {
+        if (!first)
+        {
+            res += ",\n";
+        }
+        first = false;
+
+        res += inner_pad;
+        res += '"';
+        res += key;
+        res += "\": ";
+        res += val ? val->to_string_indented(indent, depth + 1) : "null";
+    }
+
+    res += '\n';
+    res += outer_pad;
     res += '}';
     return res;
 }

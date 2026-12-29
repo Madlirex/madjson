@@ -33,6 +33,9 @@ enum class NodeType {
  * @brief Abstract base class representing any node in a JSON document tree.
  */
 struct JsonNode {
+    friend struct JsonArray;
+    friend struct JsonObject;
+
     NodeType type; ///< The concrete type of this JSON node.
 
     /**
@@ -95,7 +98,7 @@ struct JsonNode {
      * @param indent Number of spaces used per indentation level.
      * @return A formatted, multi-line JSON string representation of this node.
      */
-    [[nodiscard]] std::string to_string(int indent) const {
+    [[nodiscard]] std::string to_string(const int indent) const {
         return to_string_indented(indent, 0);
     }
 
