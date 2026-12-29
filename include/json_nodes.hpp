@@ -95,7 +95,7 @@ struct JsonNode
      * @param indent Number of spaces used per indentation level.
      * @return A formatted, multi-line JSON string representation of this node.
      */
-    [[nodiscard]] std::string to_string(const int indent) const { return to_string_indented(indent, 0); }
+    [[nodiscard]] virtual std::string to_string(const int indent) const { return to_string_indented(indent, 0); }
 
 protected:
     /**
@@ -147,6 +147,16 @@ struct JsonValue : JsonNode
         else { return std::to_string(value); }
     }
 
+    /**
+     * @brief Serializes the scalar value into its JSON string representation.
+     *
+     * Delegates to @ref to_string_indented, ignoring indentation for primitive values.
+     *
+     * @param indent Number of spaces per indentation level (unused for scalar values).
+     * @return Formatted JSON literal (e.g., @c "null", @c "true", @c "\"text\"", or numeric string).
+     */
+    [[nodiscard]] std::string to_string(const int indent) const override { return to_string_indented(indent, 0); }
+
 protected:
     [[nodiscard]] std::string to_string_indented(int indent, int depth) const override { return to_string(); }
 
@@ -197,6 +207,16 @@ struct JsonArray : JsonNode
      */
     [[nodiscard]] std::string to_string() const override;
 
+    /**
+     * @brief Serializes the array and its elements into a pretty-printed JSON array string.
+     *
+     * Delegates to @ref to_string_indented starting at root depth @c 0.
+     *
+     * @param indent Number of spaces used per indentation level.
+     * @return Formatted, multi-line JSON array string (e.g., @c "[\n  ...\n]").
+     */
+    [[nodiscard]] std::string to_string(const int indent) const override { return to_string_indented(indent, 0); }
+
 protected:
     [[nodiscard]] std::string to_string_indented(int indent, int depth) const override;
 };
@@ -245,6 +265,16 @@ struct JsonObject : JsonNode
      * @return JSON-formatted object string.
      */
     [[nodiscard]] std::string to_string() const override;
+
+    /**
+     * @brief Serializes the object and its key-value pairs into a pretty-printed JSON object string.
+     *
+     * Delegates to @ref to_string_indented starting at root depth @c 0.
+     *
+     * @param indent Number of spaces used per indentation level.
+     * @return Formatted, multi-line JSON object string (e.g., @c "{\n  ...\n}").
+     */
+    [[nodiscard]] std::string to_string(const int indent) const override { return to_string_indented(indent, 0); }
 
 protected:
     [[nodiscard]] std::string to_string_indented(int indent, int depth) const override;
