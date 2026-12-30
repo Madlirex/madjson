@@ -24,3 +24,5 @@ add_custom_command(TARGET madjson POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/include/madjson.h" "${MINGW_ROOT_DIR}/include/"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/include/json_nodes.hpp" "${MINGW_ROOT_DIR}/include/"
         COMMENT "Installing madjson to ${MINGW_ROOT_DIR}")
+
+target_include_directories(madjson PRIVATE src)

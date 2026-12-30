@@ -6,8 +6,8 @@
 
 #include "json_nodes.hpp"
 
-namespace json {
-
+namespace json
+{
 /**
  * @brief Parses a JSON-formatted string into an abstract syntax tree of JSON nodes.
  *
@@ -16,7 +16,6 @@ namespace json {
  * @throws std::runtime_error If the input contains invalid JSON syntax or unexpected tokens.
  */
 [[nodiscard]] std::unique_ptr<JsonNode> parse(std::string_view text);
-
 } // namespace json
 
 #endif // MADJSON_LIBRARY_H

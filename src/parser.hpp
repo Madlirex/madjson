@@ -6,8 +6,8 @@
 #include "../include/json_nodes.hpp"
 #include "tokenizer.hpp"
 
-namespace parser {
-
+namespace parser
+{
 /**
  * @brief Parses a sequence of lexical tokens into a JSON abstract syntax tree.
  *
@@ -16,5 +16,4 @@ namespace parser {
  * @throws std::runtime_error If the token sequence violates JSON grammar rules or ends unexpectedly.
  */
 [[nodiscard]] std::unique_ptr<json::JsonNode> parse(const std::vector<token::Token>& tokens);
-
 } // namespace parser

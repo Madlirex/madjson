@@ -23,19 +23,13 @@ std::unique_ptr<json::JsonNode> parse_primitive(const std::vector<token::Token>&
 
     switch (tok.type)
     {
-    case token::TokenType::String:
-        return std::make_unique<json::JsonValue<std::string>>(tok.value);
-    case token::TokenType::Null:
-        return std::make_unique<json::JsonValue<std::nullptr_t>>(nullptr);
-    case token::TokenType::Number:
-        return std::make_unique<json::JsonValue<double>>(std::stod(tok.value));
-    case token::TokenType::True:
-        return std::make_unique<json::JsonValue<bool>>(true);
-    case token::TokenType::False:
-        return std::make_unique<json::JsonValue<bool>>(false);
+    case token::TokenType::String: return std::make_unique<json::JsonValue<std::string>>(tok.value);
+    case token::TokenType::Null: return std::make_unique<json::JsonValue<std::nullptr_t>>(nullptr);
+    case token::TokenType::Number: return std::make_unique<json::JsonValue<double>>(std::stod(tok.value));
+    case token::TokenType::True: return std::make_unique<json::JsonValue<bool>>(true);
+    case token::TokenType::False: return std::make_unique<json::JsonValue<bool>>(false);
 
-    default:
-        throw unexpected_token_error(tok);
+    default: throw unexpected_token_error(tok);
     }
 }
 
@@ -120,14 +114,8 @@ std::unique_ptr<json::JsonNode> parse_value(const std::vector<token::Token>& tok
     if (pos >= tokens.size() || tokens[pos].type == token::TokenType::EndOfFile)
         throw end_of_input_error();
 
-    if (tokens[pos].type == token::TokenType::LeftBracket)
-    {
-        return parse_array(tokens, pos);
-    }
-    if (tokens[pos].type == token::TokenType::LeftBrace)
-    {
-        return parse_object(tokens, pos);
-    }
+    if (tokens[pos].type == token::TokenType::LeftBracket) { return parse_array(tokens, pos); }
+    if (tokens[pos].type == token::TokenType::LeftBrace) { return parse_object(tokens, pos); }
 
     return parse_primitive(tokens, pos);
 }
